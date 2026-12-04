@@ -1,0 +1,546 @@
+
+
+
+.suppliers-page {
+    width: 100%;
+    min-width: 0;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+/* Page heading */
+
+.suppliers-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.suppliers-heading h1 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.suppliers-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Add supplier button */
+
+.supplier-add-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.supplier-add-button:hover {
+    background: #1d4ed8;
+}
+
+/* =========================================
+   ALERT MESSAGES
+========================================= */
+
+.supplier-alert {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.supplier-alert.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.supplier-alert.success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.supplier-alert button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* =========================================
+   SUPPLIER SUMMARY
+========================================= */
+
+.supplier-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: fit-content;
+    min-width: 220px;
+    padding: 18px 22px;
+    margin-bottom: 25px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.supplier-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.supplier-summary span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.supplier-summary h2 {
+    margin: 5px 0 0;
+    color: #1e293b;
+    font-size: 24px;
+}
+
+/* =========================================
+   SUPPLIER TABLE CARD
+========================================= */
+
+.supplier-card {
+    width: 100%;
+    min-width: 0;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    box-sizing: border-box;
+}
+
+/* Search and filter toolbar */
+
+.supplier-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.supplier-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 350px;
+    max-width: 100%;
+    padding: 10px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    color: #64748b;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+.supplier-search:focus-within {
+    border-color: #2563eb;
+}
+
+.supplier-search input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    color: #1e293b;
+    background: transparent;
+}
+
+.supplier-toolbar select {
+    min-width: 150px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 14px;
+    outline: none;
+}
+
+/* Table wrapper */
+
+.supplier-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* Supplier table */
+
+.supplier-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.supplier-table thead {
+    background: #f8fafc;
+}
+
+.supplier-table th {
+    padding: 14px 13px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.supplier-table td {
+    padding: 15px 13px;
+    color: #475569;
+    font-size: 13px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.supplier-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.supplier-table td strong {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+/* Supplier status */
+
+.supplier-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.supplier-status.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.supplier-status.inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* =========================================
+   ACTION BUTTONS
+========================================= */
+
+.supplier-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.supplier-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 33px;
+    height: 33px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.supplier-actions button:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #2563eb;
+}
+
+.supplier-message {
+    padding: 30px 15px;
+    color: #64748b;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* =========================================
+   MODALS
+========================================= */
+
+.supplier-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.supplier-modal {
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 15px 45px rgba(15, 23, 42, 0.2);
+    box-sizing: border-box;
+}
+
+.history-modal {
+    max-width: 850px;
+}
+
+.supplier-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.supplier-modal-header h2 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 20px;
+}
+
+.supplier-modal-header p {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.supplier-modal-header button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    cursor: pointer;
+}
+
+.supplier-modal-header button:hover {
+    background: #e2e8f0;
+}
+
+/* =========================================
+   SUPPLIER FORM
+========================================= */
+
+.supplier-form {
+    width: 100%;
+}
+
+.supplier-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 17px;
+    flex: 1;
+    min-width: 0;
+}
+
+.supplier-form-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.supplier-form-group input,
+.supplier-form-group textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    background: #ffffff;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.supplier-form-group input:focus,
+.supplier-form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.supplier-form-group textarea {
+    resize: vertical;
+}
+
+.supplier-form-row {
+    display: flex;
+    gap: 15px;
+}
+
+.supplier-form-error {
+    padding: 11px 13px;
+    margin-bottom: 16px;
+    border-radius: 6px;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 13px;
+}
+
+/* Form buttons */
+
+.supplier-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+    padding-top: 17px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.supplier-cancel-button,
+.supplier-submit-button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.supplier-cancel-button {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.supplier-cancel-button:hover {
+    background: #e2e8f0;
+}
+
+.supplier-submit-button {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.supplier-submit-button:hover {
+    background: #1d4ed8;
+}
+
+.supplier-cancel-button:disabled,
+.supplier-submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 900px) {
+    .suppliers-page {
+        padding: 22px;
+    }
+
+    .supplier-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 600px) {
+    .suppliers-page {
+        padding: 15px;
+    }
+
+    .suppliers-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .suppliers-heading h1 {
+        font-size: 22px;
+    }
+
+    .supplier-add-button {
+        width: 100%;
+    }
+
+    .supplier-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .supplier-search {
+        width: 100%;
+    }
+
+    .supplier-toolbar select {
+        width: 100%;
+    }
+
+    .supplier-card {
+        padding: 13px;
+    }
+
+    .supplier-form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .supplier-modal {
+        padding: 18px;
+    }
+
+    .supplier-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .supplier-cancel-button,
+    .supplier-submit-button {
+        width: 100%;
+    }
+}
