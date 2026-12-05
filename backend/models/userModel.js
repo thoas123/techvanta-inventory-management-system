@@ -1,9 +1,10 @@
+
 const pool = require("../config/db");
 
 // Get a user by email
 async function getUserByEmail(email) {
-  const [rows] = await pool.execute(
-    `SELECT
+    const [rows] = await pool.execute(
+        `SELECT
             user_id,
             full_name,
             email,
@@ -12,23 +13,34 @@ async function getUserByEmail(email) {
          FROM users
          WHERE email = ?
          LIMIT 1`,
-    [email],
-  );
+        [email]
+    );
 
-  return rows[0] || null;
+    return rows[0] || null;
 }
 
 // Get all users
 async function getAllUsers(filters = {}) {
-  const {
-    search = "",
-    role = "",
-    status = "",
-    limit = 10,
-    offset = 0,
-  } = filters;
+    const {
+        search = "",
+        role = "",
+        status = "",
+        limit = 10,
+        offset = 0
+    } = filters;
 
-  let sql = `
+    // Validate pagination values
+    const safeLimit = Math.max(
+        1,
+        Math.min(100, Number.parseInt(limit, 10) || 10)
+    );
+
+    const safeOffset = Math.max(
+        0,
+        Number.parseInt(offset, 10) || 0
+    );
+
+    let sql = `
         SELECT
             user_id,
             full_name,
@@ -41,76 +53,79 @@ async function getAllUsers(filters = {}) {
         WHERE 1 = 1
     `;
 
-  const params = [];
+    const params = [];
 
-  if (search) {
-    sql += ` AND (
+    if (search) {
+        sql += ` AND (
             full_name LIKE ?
             OR email LIKE ?
         )`;
 
-    params.push(`%${search}%`, `%${search}%`);
-  }
+        params.push(`%${search}%`, `%${search}%`);
+    }
 
-  if (role) {
-    sql += " AND role = ?";
-    params.push(role);
-  }
+    if (role) {
+        sql += " AND role = ?";
+        params.push(role);
+    }
 
-  if (status) {
-    sql += " AND status = ?";
-    params.push(status);
-  }
+    if (status) {
+        sql += " AND status = ?";
+        params.push(status);
+    }
 
-  sql += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
+    // Apply pagination using validated numeric values
+    sql += ` ORDER BY created_at DESC LIMIT ${safeLimit} OFFSET ${safeOffset}`;
 
-  params.push(Number(limit), Number(offset));
+    const [rows] = await pool.execute(sql, params);
 
-  const [rows] = await pool.execute(sql, params);
-
-  return rows;
+    return rows;
 }
 
 // Count users
 async function countUsers(filters = {}) {
-  const { search = "", role = "", status = "" } = filters;
+    const {
+        search = "",
+        role = "",
+        status = ""
+    } = filters;
 
-  let sql = `
+    let sql = `
         SELECT COUNT(*) AS total
         FROM users
         WHERE 1 = 1
     `;
 
-  const params = [];
+    const params = [];
 
-  if (search) {
-    sql += ` AND (
+    if (search) {
+        sql += ` AND (
             full_name LIKE ?
             OR email LIKE ?
         )`;
 
-    params.push(`%${search}%`, `%${search}%`);
-  }
+        params.push(`%${search}%`, `%${search}%`);
+    }
 
-  if (role) {
-    sql += " AND role = ?";
-    params.push(role);
-  }
+    if (role) {
+        sql += " AND role = ?";
+        params.push(role);
+    }
 
-  if (status) {
-    sql += " AND status = ?";
-    params.push(status);
-  }
+    if (status) {
+        sql += " AND status = ?";
+        params.push(status);
+    }
 
-  const [rows] = await pool.execute(sql, params);
+    const [rows] = await pool.execute(sql, params);
 
-  return Number(rows[0].total);
+    return Number(rows[0].total);
 }
 
 // Get one user
 async function getUserById(userId) {
-  const [rows] = await pool.execute(
-    `SELECT
+    const [rows] = await pool.execute(
+        `SELECT
             user_id,
             full_name,
             email,
@@ -121,18 +136,23 @@ async function getUserById(userId) {
          FROM users
          WHERE user_id = ?
          LIMIT 1`,
-    [userId],
-  );
+        [userId]
+    );
 
-  return rows[0] || null;
+    return rows[0] || null;
 }
 
 // Create user
 async function createUser(userData) {
-  const { full_name, email, password, role } = userData;
+    const {
+        full_name,
+        email,
+        password,
+        role
+    } = userData;
 
-  const [result] = await pool.execute(
-    `INSERT INTO users (
+    const [result] = await pool.execute(
+        `INSERT INTO users (
             full_name,
             email,
             password,
@@ -140,164 +160,180 @@ async function createUser(userData) {
             status
         )
         VALUES (?, ?, ?, ?, 'active')`,
-    [full_name, email, password, role],
-  );
+        [full_name, email, password, role]
+    );
 
-  return result.insertId;
+    return result.insertId;
 }
 
 // Update user information
 async function updateUser(userId, userData) {
-  const { full_name, email } = userData;
+    const {
+        full_name,
+        email
+    } = userData;
 
-  const [result] = await pool.execute(
-    `UPDATE users
+    const [result] = await pool.execute(
+        `UPDATE users
          SET
             full_name = ?,
             email = ?,
             updated_at = CURRENT_TIMESTAMP
          WHERE user_id = ?`,
-    [full_name, email, userId],
-  );
+        [full_name, email, userId]
+    );
 
-  return result.affectedRows;
+    return result.affectedRows;
 }
 
 // Update user role
 async function updateUserRole(userId, newRole, currentUserId) {
-  const connection = await pool.getConnection();
+    const connection = await pool.getConnection();
 
-  try {
-    await connection.beginTransaction();
+    try {
+        await connection.beginTransaction();
 
-    const [users] = await connection.execute(
-      `SELECT user_id, role, status
+        const [users] = await connection.execute(
+            `SELECT user_id, role, status
              FROM users
              WHERE user_id = ?
              FOR UPDATE`,
-      [userId],
-    );
+            [userId]
+        );
 
-    if (users.length === 0) {
-      throw new Error("User not found.");
-    }
+        if (users.length === 0) {
+            throw new Error("User not found.");
+        }
 
-    const targetUser = users[0];
+        const targetUser = users[0];
 
-    if (
-      Number(userId) === Number(currentUserId) &&
-      targetUser.role === "admin" &&
-      newRole !== "admin"
-    ) {
-      throw new Error("You cannot remove your own administrator role.");
-    }
+        if (
+            Number(userId) === Number(currentUserId) &&
+            targetUser.role === "admin" &&
+            newRole !== "admin"
+        ) {
+            throw new Error(
+                "You cannot remove your own administrator role."
+            );
+        }
 
-    if (
-      targetUser.role === "admin" &&
-      targetUser.status === "active" &&
-      newRole !== "admin"
-    ) {
-      const [admins] = await connection.execute(
-        `SELECT COUNT(*) AS total
+        if (
+            targetUser.role === "admin" &&
+            targetUser.status === "active" &&
+            newRole !== "admin"
+        ) {
+            const [admins] = await connection.execute(
+                `SELECT COUNT(*) AS total
                  FROM users
                  WHERE role = 'admin'
-                 AND status = 'active'`,
-      );
+                 AND status = 'active'`
+            );
 
-      if (Number(admins[0].total) <= 1) {
-        throw new Error(
-          "You cannot change the role of the last active administrator.",
-        );
-      }
-    }
+            if (Number(admins[0].total) <= 1) {
+                throw new Error(
+                    "You cannot change the role of the last active administrator."
+                );
+            }
+        }
 
-    await connection.execute(
-      `UPDATE users
+        await connection.execute(
+            `UPDATE users
              SET role = ?,
                  updated_at = CURRENT_TIMESTAMP
              WHERE user_id = ?`,
-      [newRole, userId],
-    );
+            [newRole, userId]
+        );
 
-    await connection.commit();
+        await connection.commit();
 
-    return true;
-  } catch (error) {
-    await connection.rollback();
-    throw error;
-  } finally {
-    connection.release();
-  }
+        return true;
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+
+    } finally {
+        connection.release();
+    }
 }
 
 // Activate or deactivate user
 async function updateUserStatus(userId, newStatus, currentUserId) {
-  const connection = await pool.getConnection();
+    const connection = await pool.getConnection();
 
-  try {
-    await connection.beginTransaction();
+    try {
+        await connection.beginTransaction();
 
-    const [users] = await connection.execute(
-      `SELECT user_id, role, status
+        const [users] = await connection.execute(
+            `SELECT user_id, role, status
              FROM users
              WHERE user_id = ?
              FOR UPDATE`,
-      [userId],
-    );
+            [userId]
+        );
 
-    if (users.length === 0) {
-      throw new Error("User not found.");
-    }
+        if (users.length === 0) {
+            throw new Error("User not found.");
+        }
 
-    const targetUser = users[0];
+        const targetUser = users[0];
 
-    if (Number(userId) === Number(currentUserId) && newStatus === "inactive") {
-      throw new Error("You cannot deactivate your own account.");
-    }
+        if (
+            Number(userId) === Number(currentUserId) &&
+            newStatus === "inactive"
+        ) {
+            throw new Error(
+                "You cannot deactivate your own account."
+            );
+        }
 
-    if (
-      targetUser.role === "admin" &&
-      targetUser.status === "active" &&
-      newStatus === "inactive"
-    ) {
-      const [admins] = await connection.execute(
-        `SELECT COUNT(*) AS total
+        if (
+            targetUser.role === "admin" &&
+            targetUser.status === "active" &&
+            newStatus === "inactive"
+        ) {
+            const [admins] = await connection.execute(
+                `SELECT COUNT(*) AS total
                  FROM users
                  WHERE role = 'admin'
-                 AND status = 'active'`,
-      );
+                 AND status = 'active'`
+            );
 
-      if (Number(admins[0].total) <= 1) {
-        throw new Error("You cannot deactivate the last active administrator.");
-      }
-    }
+            if (Number(admins[0].total) <= 1) {
+                throw new Error(
+                    "You cannot deactivate the last active administrator."
+                );
+            }
+        }
 
-    await connection.execute(
-      `UPDATE users
+        await connection.execute(
+            `UPDATE users
              SET status = ?,
                  updated_at = CURRENT_TIMESTAMP
              WHERE user_id = ?`,
-      [newStatus, userId],
-    );
+            [newStatus, userId]
+        );
 
-    await connection.commit();
+        await connection.commit();
 
-    return true;
-  } catch (error) {
-    await connection.rollback();
-    throw error;
-  } finally {
-    connection.release();
-  }
+        return true;
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+
+    } finally {
+        connection.release();
+    }
 }
 
 module.exports = {
-  getUserByEmail,
-  getAllUsers,
-  countUsers,
-  getUserById,
-  createUser,
-  updateUser,
-  updateUserRole,
-  updateUserStatus,
+    getUserByEmail,
+    getAllUsers,
+    countUsers,
+    getUserById,
+    createUser,
+    updateUser,
+    updateUserRole,
+    updateUserStatus
 };

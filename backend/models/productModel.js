@@ -7,7 +7,6 @@ async function createProduct(product) {
         category_id,
         sku,
         product_name,
-        
         cost_price,
         selling_price,
         quantity_on_hand,
@@ -15,12 +14,10 @@ async function createProduct(product) {
     } = product;
 
     const [result] = await pool.execute(
-        `INSERT INTO products
-        (
+        `INSERT INTO products (
             category_id,
             sku,
             product_name,
-           
             cost_price,
             selling_price,
             quantity_on_hand,
@@ -31,7 +28,6 @@ async function createProduct(product) {
             category_id,
             sku,
             product_name,
-            
             cost_price,
             selling_price,
             quantity_on_hand ?? 0,
@@ -44,13 +40,26 @@ async function createProduct(product) {
 
 
 // GET ALL PRODUCTS
-async function getAllProducts({
-    search,
-    category_id,
-    status,
-    limit,
-    offset
-}) {
+async function getAllProducts(filters = {}) {
+    const {
+        search = "",
+        category_id = "",
+        status = "",
+        limit = 10,
+        offset = 0
+    } = filters;
+
+    // Validate pagination values
+    const safeLimit = Math.max(
+        1,
+        Math.min(100, Number.parseInt(limit, 10) || 10)
+    );
+
+    const safeOffset = Math.max(
+        0,
+        Number.parseInt(offset, 10) || 0
+    );
+
     let sql = `
         SELECT
             p.product_id,
@@ -58,7 +67,6 @@ async function getAllProducts({
             c.category_name,
             p.sku,
             p.product_name,
-            
             p.cost_price,
             p.selling_price,
             p.quantity_on_hand,
@@ -95,9 +103,8 @@ async function getAllProducts({
         params.push(status);
     }
 
-    sql += " ORDER BY p.created_at DESC LIMIT ? OFFSET ?";
-
-    params.push(limit, offset);
+    // Apply validated numeric pagination values
+    sql += ` ORDER BY p.created_at DESC LIMIT ${safeLimit} OFFSET ${safeOffset}`;
 
     const [rows] = await pool.execute(sql, params);
 
@@ -106,11 +113,13 @@ async function getAllProducts({
 
 
 // COUNT PRODUCTS
-async function countProducts({
-    search,
-    category_id,
-    status
-}) {
+async function countProducts(filters = {}) {
+    const {
+        search = "",
+        category_id = "",
+        status = ""
+    } = filters;
+
     let sql = `
         SELECT COUNT(*) AS total
         FROM products p
@@ -142,7 +151,7 @@ async function countProducts({
 
     const [rows] = await pool.execute(sql, params);
 
-    return rows[0].total;
+    return Number(rows[0].total);
 }
 
 
@@ -169,7 +178,7 @@ async function updateProduct(productId, product) {
         category_id,
         sku,
         product_name,
-       
+        description = null,
         cost_price,
         selling_price,
         reorder_level,
@@ -186,13 +195,14 @@ async function updateProduct(productId, product) {
             cost_price = ?,
             selling_price = ?,
             reorder_level = ?,
-            status = ?
+            status = ?,
+            updated_at = CURRENT_TIMESTAMP
          WHERE product_id = ?`,
         [
             category_id,
             sku,
             product_name,
-            
+            description,
             cost_price,
             selling_price,
             reorder_level,
@@ -209,7 +219,9 @@ async function updateProduct(productId, product) {
 async function archiveProduct(productId) {
     const [result] = await pool.execute(
         `UPDATE products
-         SET status = 'inactive'
+         SET
+            status = 'inactive',
+            updated_at = CURRENT_TIMESTAMP
          WHERE product_id = ?`,
         [productId]
     );
@@ -237,6 +249,7 @@ async function getLowStockProducts() {
 }
 
 
+// EXPORT FUNCTIONS
 module.exports = {
     createProduct,
     getAllProducts,
