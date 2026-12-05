@@ -123,9 +123,28 @@ async function getStockMovements({
     productId,
     direction,
     movementType,
-    limit,
-    offset
-}) {
+    limit = 10,
+    offset = 0
+} = {}) {
+    // Validate pagination values
+    const safeLimit = Number(limit);
+    const safeOffset = Number(offset);
+
+    if (
+        !Number.isSafeInteger(safeLimit) ||
+        safeLimit < 1 ||
+        safeLimit > 100
+    ) {
+        throw new Error("Invalid stock movement page limit");
+    }
+
+    if (
+        !Number.isSafeInteger(safeOffset) ||
+        safeOffset < 0
+    ) {
+        throw new Error("Invalid stock movement page offset");
+    }
+
     let sql = `
         SELECT
             sm.movement_id,
@@ -167,12 +186,11 @@ async function getStockMovements({
         params.push(movementType);
     }
 
+    // Use validated integer values directly for TiDB pagination
     sql += `
         ORDER BY sm.movement_date DESC, sm.movement_id DESC
-        LIMIT ? OFFSET ?
+        LIMIT ${safeLimit} OFFSET ${safeOffset}
     `;
-
-    params.push(limit, offset);
 
     const [rows] = await pool.execute(sql, params);
 

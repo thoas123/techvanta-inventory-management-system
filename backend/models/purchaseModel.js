@@ -1,7 +1,6 @@
 
 const pool = require("../config/db");
 
-
 // CREATE PURCHASE
 async function createPurchase(purchase, userId) {
     const connection = await pool.getConnection();
@@ -220,9 +219,20 @@ async function getPurchaseById(purchaseId) {
 // GET ALL PURCHASES
 async function getAllPurchases({
     status,
-    limit,
-    offset
-}) {
+    limit = 10,
+    offset = 0
+} = {}) {
+    // Validate pagination values
+    const safeLimit = Math.max(
+        1,
+        Math.min(100, Number.parseInt(limit, 10) || 10)
+    );
+
+    const safeOffset = Math.max(
+        0,
+        Number.parseInt(offset, 10) || 0
+    );
+
     let sql = `
         SELECT
             p.purchase_id,
@@ -247,9 +257,8 @@ async function getAllPurchases({
         params.push(status);
     }
 
-    sql += " ORDER BY p.purchase_date DESC LIMIT ? OFFSET ?";
-
-    params.push(limit, offset);
+    // Use validated integer values directly for TiDB pagination
+    sql += ` ORDER BY p.purchase_date DESC LIMIT ${safeLimit} OFFSET ${safeOffset}`;
 
     const [rows] = await pool.execute(sql, params);
 

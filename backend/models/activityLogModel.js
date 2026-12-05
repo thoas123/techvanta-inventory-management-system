@@ -34,6 +34,7 @@ async function createActivityLog({
     return result.insertId;
 }
 
+
 // BUILD activity log filters
 function buildActivityLogFilters(filters = {}) {
     const conditions = [];
@@ -105,12 +106,32 @@ function buildActivityLogFilters(filters = {}) {
     };
 }
 
+
 // GET activity logs with filtering and pagination
 async function getActivityLogs(filters = {}) {
     const {
         limit = 20,
         offset = 0
     } = filters;
+
+    // Validate pagination values
+    const safeLimit = Number(limit);
+    const safeOffset = Number(offset);
+
+    if (
+        !Number.isSafeInteger(safeLimit) ||
+        safeLimit < 1 ||
+        safeLimit > 100
+    ) {
+        throw new Error("Invalid activity log page limit");
+    }
+
+    if (
+        !Number.isSafeInteger(safeOffset) ||
+        safeOffset < 0
+    ) {
+        throw new Error("Invalid activity log page offset");
+    }
 
     const {
         whereClause,
@@ -133,17 +154,14 @@ async function getActivityLogs(filters = {}) {
             ON al.user_id = u.user_id
         ${whereClause}
         ORDER BY al.created_at DESC, al.log_id DESC
-        LIMIT ? OFFSET ?
+        LIMIT ${safeLimit} OFFSET ${safeOffset}
     `;
 
-    const [rows] = await pool.execute(sql, [
-        ...values,
-        Number(limit),
-        Number(offset)
-    ]);
+    const [rows] = await pool.execute(sql, values);
 
     return rows;
 }
+
 
 // COUNT filtered activity logs
 async function countActivityLogs(filters = {}) {
@@ -164,6 +182,7 @@ async function countActivityLogs(filters = {}) {
 
     return Number(rows[0].total);
 }
+
 
 module.exports = {
     createActivityLog,

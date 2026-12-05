@@ -6,7 +6,6 @@ const VALID_PAYMENT_METHODS = ["cash", "mpesa", "bank", "card"];
 const VALID_SALE_STATUSES = ["completed", "cancelled"];
 
 // Convert a decimal database value into integer cents.
-// This avoids floating-point arithmetic errors when calculating totals.
 function toCents(value) {
     if (value === null || value === undefined) {
         throw new Error("Product selling price is missing");
@@ -60,12 +59,10 @@ async function createSale(sale, userId) {
             throw new Error("A sale must contain at least one product");
         }
 
-        // Validate payment method.
         if (!VALID_PAYMENT_METHODS.includes(sale.payment_method)) {
             throw new Error("Invalid payment method");
         }
 
-        // Validate notes.
         if (
             sale.notes !== undefined &&
             sale.notes !== null &&
@@ -74,7 +71,6 @@ async function createSale(sale, userId) {
             throw new Error("Sale notes must be text");
         }
 
-        // Validate product IDs and quantities.
         const validatedItems = sale.items.map(item => {
             const productId = validateId(item.product_id, "product ID");
             const quantity = Number(item.quantity);
@@ -89,14 +85,12 @@ async function createSale(sale, userId) {
             };
         });
 
-        // Reject duplicate products.
         const productIds = validatedItems.map(item => item.product_id);
 
         if (new Set(productIds).size !== productIds.length) {
             throw new Error("A product must appear only once in a sale");
         }
 
-        // Lock products in consistent order to reduce deadlock risk.
         const sortedItems = [...validatedItems].sort(
             (a, b) => a.product_id - b.product_id
         );
@@ -147,9 +141,7 @@ async function createSale(sale, userId) {
                 );
             }
 
-            // Convert selling price into cents.
             const unitPriceCents = toCents(product.selling_price);
-
             const subtotalCents = unitPriceCents * item.quantity;
 
             if (!Number.isSafeInteger(subtotalCents)) {
@@ -171,14 +163,12 @@ async function createSale(sale, userId) {
             });
         }
 
-        // Generate unique receipt number.
         const receiptNumber =
             "REC-" +
             Date.now() +
             "-" +
             crypto.randomBytes(3).toString("hex").toUpperCase();
 
-        // Create the sale record.
         const [saleResult] = await connection.execute(
             `INSERT INTO sales
             (
@@ -201,7 +191,6 @@ async function createSale(sale, userId) {
 
         const saleId = saleResult.insertId;
 
-        // Save sale items, deduct stock and record stock movements.
         for (const item of saleItems) {
             await connection.execute(
                 `INSERT INTO sale_items
@@ -347,15 +336,16 @@ async function getAllSales({
     limit = 10,
     offset = 0,
     userId = null
-}) {
-    limit = Number(limit);
-    offset = Number(offset);
+} = {}) {
+    // Validate pagination values
+    const safeLimit = Number(limit);
+    const safeOffset = Number(offset);
 
-    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+    if (!Number.isSafeInteger(safeLimit) || safeLimit < 1 || safeLimit > 100) {
         throw new Error("Invalid sales page limit");
     }
 
-    if (!Number.isSafeInteger(offset) || offset < 0) {
+    if (!Number.isSafeInteger(safeOffset) || safeOffset < 0) {
         throw new Error("Invalid sales page offset");
     }
 
@@ -391,9 +381,8 @@ async function getAllSales({
         params.push(status);
     }
 
-    sql += " ORDER BY s.sale_date DESC LIMIT ? OFFSET ?";
-
-    params.push(limit, offset);
+    // Use validated integers directly for TiDB pagination
+    sql += ` ORDER BY s.sale_date DESC LIMIT ${safeLimit} OFFSET ${safeOffset}`;
 
     const [rows] = await pool.execute(sql, params);
 
@@ -444,7 +433,6 @@ async function cancelSale(saleId, userId) {
         saleId = validateId(saleId, "sale ID");
         userId = validateId(userId, "user ID");
 
-        // Lock the sale record.
         const [sales] = await connection.execute(
             `SELECT
                 sale_id,
@@ -466,7 +454,6 @@ async function cancelSale(saleId, userId) {
             throw new Error("Only completed sales can be cancelled");
         }
 
-        // Retrieve sale items.
         const [items] = await connection.execute(
             `SELECT
                 product_id,
@@ -482,7 +469,6 @@ async function cancelSale(saleId, userId) {
             throw new Error("Sale has no items to restore");
         }
 
-        // Restore stock and record return movements.
         for (const item of items) {
             const [updateResult] = await connection.execute(
                 `UPDATE products
@@ -524,7 +510,6 @@ async function cancelSale(saleId, userId) {
             );
         }
 
-        // Mark the sale as cancelled.
         await connection.execute(
             `UPDATE sales
              SET status = 'cancelled'
